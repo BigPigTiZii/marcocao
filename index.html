@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>坎昆接机信息生成器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f8;
+      --panel: #ffffff;
+      --text: #1b2a32;
+      --muted: #60717a;
+      --line: #d8e3e7;
+      --accent: #087f8c;
+      --accent-dark: #066773;
+      --soft: #e8f4f5;
+      --warn: #9a4b13;
+      --shadow: 0 12px 34px rgba(25, 51, 63, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      -webkit-text-size-adjust: 100%;
+      background:
+        linear-gradient(135deg, rgba(8, 127, 140, 0.12), transparent 42%),
+        linear-gradient(315deg, rgba(241, 196, 83, 0.13), transparent 38%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 38px);
+      line-height: 1.15;
+      letter-spacing: 0;
+    }
+
+    .subhead {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.86fr) minmax(360px, 1.14fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .form-panel {
+      padding: 20px;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field-group {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfdfe;
+    }
+
+    .group-title {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    label {
+      display: grid;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 11px 12px;
+      color: var(--text);
+      background: #fff;
+      font: inherit;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.14);
+    }
+
+    .fields textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 6px;
+      padding: 0 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .secondary {
+      background: #fff;
+      color: var(--accent-dark);
+      border: 1px solid var(--line);
+    }
+
+    .secondary:hover {
+      border-color: var(--accent);
+      background: var(--soft);
+    }
+
+    .output-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .message-box {
+      padding: 16px;
+    }
+
+    .message-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: 0;
+    }
+
+    textarea {
+      min-height: 218px;
+      resize: vertical;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
+    .status {
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .status.warn {
+      color: var(--warn);
+      font-weight: 700;
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 860px) {
+      header {
+        display: block;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        background: var(--bg);
+      }
+
+      main {
+        width: min(100% - 18px, 1180px);
+        padding: 14px 0 84px;
+      }
+
+      h1 {
+        font-size: 25px;
+      }
+
+      .subhead {
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .hint {
+        display: none;
+      }
+
+      .fields,
+      .field-group {
+        grid-template-columns: 1fr;
+      }
+
+      .field-group {
+        padding: 12px;
+        gap: 11px;
+      }
+
+      .form-panel,
+      .message-box {
+        padding: 12px;
+      }
+
+      label {
+        gap: 6px;
+        font-size: 13px;
+      }
+
+      input,
+      select,
+      textarea {
+        min-height: 50px;
+        padding: 12px 13px;
+      }
+
+      .actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin: 0 -12px -12px;
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.96);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -8px 22px rgba(25, 51, 63, 0.08);
+      }
+
+      .message-head {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .message-head button,
+      .actions button {
+        width: 100%;
+      }
+
+      textarea {
+        min-height: 190px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>坎昆接机信息生成器</h1>
+        <p class="subhead">输入客人和航班信息，一键生成中文确认信息和西班牙语司机信息。</p>
+      </div>
+      <p class="hint">本页面可离线使用，信息只在本机浏览器里处理。</p>
+    </header>
+
+    <section class="layout" aria-label="接机信息工具">
+      <div class="panel form-panel">
+        <form id="pickupForm">
+          <div class="fields">
+            <div class="field-group">
+              <p class="group-title">客人信息</p>
+              <label>
+                客人姓名
+                <input id="guestName" name="guestName" autocomplete="name" placeholder="例如：张先生" required>
+              </label>
+
+              <label>
+                人数
+                <input id="passengers" name="passengers" type="number" inputmode="numeric" min="1" step="1" placeholder="例如：3" required>
+              </label>
+
+              <label>
+                客人联系方式
+                <input id="guestContact" name="guestContact" inputmode="tel" placeholder="例如：WhatsApp +52...">
+              </label>
+
+              <label>
+                接机牌显示名
+                <input id="signName" name="signName" autocomplete="off" placeholder="例如：ZHANG">
+              </label>
+            </div>
+
+            <div class="field-group">
+              <p class="group-title">酒店确认</p>
+              <label class="full">
+                酒店
+                <input id="hotel" name="hotel" placeholder="例如：Hyatt Ziva Cancun" required>
+              </label>
+
+              <label class="full">
+                酒店真实定位链接
+                <input id="hotelMapUrl" name="hotelMapUrl" inputmode="url" placeholder="例如：Google Maps 酒店链接">
+              </label>
+            </div>
+
+            <div class="field-group">
+              <p class="group-title">航班和车辆</p>
+              <label>
+                航班号
+                <input id="flight" name="flight" autocomplete="off" placeholder="例如：AM 547" required>
+              </label>
+
+              <label>
+                到达时间
+                <input id="arrivalTime" name="arrivalTime" placeholder="例如：6月28日 15:40" required>
+              </label>
+
+              <label>
+                航站楼
+                <select id="terminal" name="terminal" required>
+                  <option value="">请选择</option>
+                  <option value="Terminal 2">Terminal 2</option>
+                  <option value="Terminal 3">Terminal 3</option>
+                  <option value="Terminal 4">Terminal 4</option>
+                  <option value="FBO">FBO</option>
+                  <option value="待确认">待确认</option>
+                </select>
+              </label>
+
+              <label>
+                车型
+                <select id="vehicle" name="vehicle" required>
+                  <option value="">请选择</option>
+                  <option value="Sedan">Sedan</option>
+                  <option value="SUV">SUV</option>
+                  <option value="Van">Van</option>
+                  <option value="Suburban">Suburban</option>
+                  <option value="Sprinter">Sprinter</option>
+                  <option value="其他车型">其他车型</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-group">
+              <p class="group-title">费用和备注</p>
+              <label>
+                价格
+                <input id="price" name="price" inputmode="decimal" placeholder="例如：80 USD" required>
+              </label>
+
+              <label>
+                付款状态
+                <select id="paymentStatus" name="paymentStatus">
+                  <option value="">不填写</option>
+                  <option value="已付">已付</option>
+                  <option value="现场付">现场付</option>
+                  <option value="订金已付，现场付尾款">订金已付，现场付尾款</option>
+                  <option value="待确认">待确认</option>
+                </select>
+              </label>
+
+              <label class="full">
+                备注
+                <textarea id="notes" name="notes" placeholder="例如：儿童座椅、大件行李、老人同行"></textarea>
+              </label>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" type="submit">生成信息</button>
+            <button class="secondary" type="button" id="clearBtn">清空</button>
+          </div>
+          <div id="status" class="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="output-grid">
+        <section class="panel message-box">
+          <div class="message-head">
+            <h2>中文确认信息</h2>
+            <button class="secondary" type="button" data-copy="chineseMessage">复制中文</button>
+          </div>
+          <textarea id="chineseMessage" readonly placeholder="点击“生成信息”后，这里会出现发给客人的中文确认信息。"></textarea>
+        </section>
+
+        <section class="panel message-box">
+          <div class="message-head">
+            <h2>西班牙语司机信息</h2>
+            <button class="secondary" type="button" data-copy="spanishMessage">复制西语</button>
+          </div>
+          <textarea id="spanishMessage" readonly placeholder="点击“生成信息”后，这里会出现发给司机的西班牙语信息。"></textarea>
+        </section>
+
+        <button class="primary" type="button" id="copyAllBtn">复制全部</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("pickupForm");
+    const statusEl = document.getElementById("status");
+    const chineseMessage = document.getElementById("chineseMessage");
+    const spanishMessage = document.getElementById("spanishMessage");
+    const clearBtn = document.getElementById("clearBtn");
+    const copyAllBtn = document.getElementById("copyAllBtn");
+    const storageKey = "cancunPickupDraftV1";
+
+    const fields = [
+      "guestName",
+      "passengers",
+      "hotel",
+      "hotelMapUrl",
+      "flight",
+      "arrivalTime",
+      "terminal",
+      "price",
+      "vehicle",
+      "signName",
+      "guestContact",
+      "paymentStatus",
+      "notes"
+    ];
+
+    function valueOf(id) {
+      return document.getElementById(id).value.trim();
+    }
+
+    function lineIf(label, value) {
+      return value ? `${label}${value}` : null;
+    }
+
+    function compactLines(lines) {
+      return lines.filter((line) => line !== null && line !== undefined).join("\n");
+    }
+
+    function buildChinese(data) {
+      return compactLines([
+        "您好，您的坎昆机场接机已确认：",
+        "",
+        `客人姓名：${data.guestName}`,
+        `人数：${data.passengers}位`,
+        `酒店：${data.hotel}`,
+        lineIf("酒店定位：", data.hotelMapUrl),
+        data.hotelMapUrl ? "麻烦您打开上面的定位链接，确认是否是您预订的酒店。确认无误后，我们再安排司机，避免送错酒店。" : "麻烦您确认酒店名称是否正确，确认无误后我们再安排司机，避免送错酒店。",
+        `航班号：${data.flight}`,
+        `到达时间：${data.arrivalTime}`,
+        `航站楼：${data.terminal}`,
+        `车型：${data.vehicle}`,
+        `价格：${data.price}`,
+        lineIf("接机牌显示名：", data.signName),
+        lineIf("付款状态：", data.paymentStatus),
+        lineIf("备注：", data.notes),
+        "",
+        "司机会根据航班动态安排接机。落地后请先通过海关、取行李，再按照约定位置联系司机或寻找接机牌。请不要携带违禁品，特别是香烟，每人只能携带一包；如果超量，海关可能会罚款，而且排队缴费会延误司机等候时间。"
+      ]);
+    }
+
+    function buildSpanish(data) {
+      return compactLines([
+        "Hola, favor de confirmar este servicio de llegada en Cancún:",
+        "",
+        `Pasajero: ${data.guestName}`,
+        `Pax: ${data.passengers}`,
+        `Hotel: ${data.hotel}`,
+        lineIf("Ubicación del hotel: ", data.hotelMapUrl),
+        `Vuelo: ${data.flight}`,
+        `Hora de llegada: ${data.arrivalTime}`,
+        `Terminal: ${data.terminal}`,
+        `Vehículo: ${data.vehicle}`,
+        `Precio: ${data.price}`,
+        lineIf("Letrero a nombre de: ", data.signName || data.guestName),
+        lineIf("Contacto del pasajero: ", data.guestContact),
+        lineIf("Estado de pago: ", data.paymentStatus),
+        lineIf("Notas: ", data.notes),
+        "",
+        `Por favor, estar pendiente del vuelo y recibir al pasajero con letrero a nombre de ${data.signName || data.guestName}. Gracias.`
+      ]);
+    }
+
+    function collectData() {
+      return fields.reduce((data, field) => {
+        data[field] = valueOf(field);
+        return data;
+      }, {});
+    }
+
+    function saveDraft() {
+      localStorage.setItem(storageKey, JSON.stringify(collectData()));
+    }
+
+    function restoreDraft() {
+      const saved = localStorage.getItem(storageKey);
+
+      if (!saved) {
+        return;
+      }
+
+      try {
+        const data = JSON.parse(saved);
+        fields.forEach((field) => {
+          if (data[field] !== undefined) {
+            document.getElementById(field).value = data[field];
+          }
+        });
+        setStatus("已恢复上次未清空的填写内容。");
+      } catch (error) {
+        localStorage.removeItem(storageKey);
+      }
+    }
+
+    function setStatus(message, isWarning = false) {
+      statusEl.textContent = message;
+      statusEl.classList.toggle("warn", isWarning);
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        setStatus("请先把必填信息填完整。", true);
+        return;
+      }
+
+      const data = collectData();
+      chineseMessage.value = buildChinese(data);
+      spanishMessage.value = buildSpanish(data);
+      saveDraft();
+      setStatus("已生成，可以直接复制发送。");
+    });
+
+    clearBtn.addEventListener("click", () => {
+      form.reset();
+      chineseMessage.value = "";
+      spanishMessage.value = "";
+      localStorage.removeItem(storageKey);
+      setStatus("");
+      document.getElementById("guestName").focus();
+    });
+
+    fields.forEach((field) => {
+      document.getElementById(field).addEventListener("input", saveDraft);
+      document.getElementById(field).addEventListener("change", saveDraft);
+    });
+
+    copyAllBtn.addEventListener("click", async () => {
+      const text = [chineseMessage.value, spanishMessage.value].filter(Boolean).join("\n\n---\n\n");
+
+      if (!text.trim()) {
+        setStatus("请先生成信息，再复制。", true);
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus("已复制全部内容。");
+      } catch (error) {
+        setStatus("复制失败，请分别复制中文和西语内容。", true);
+      }
+    });
+
+    document.querySelectorAll("[data-copy]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const target = document.getElementById(button.dataset.copy);
+
+        if (!target.value.trim()) {
+          setStatus("请先生成信息，再复制。", true);
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(target.value);
+          setStatus("已复制到剪贴板。");
+        } catch (error) {
+          target.focus();
+          target.select();
+          document.execCommand("copy");
+          setStatus("已选中并复制；如果没有成功，请手动复制。");
+        }
+      });
+    });
+
+    restoreDraft();
+  </script>
+</body>
+</html>
